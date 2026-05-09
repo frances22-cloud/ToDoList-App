@@ -1,4 +1,4 @@
-# 📝 TodoList App
+# TodoList App
 
 A simple todo list web app built with **FastAPI** and **Python**, containerised with **Docker**.
 
