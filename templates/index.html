@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Todo App</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 500px;
+      margin: 60px auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .add-row {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input {
+      flex: 1;
+      padding: .5rem .75rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: .5rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+    }
+
+    .add-btn {
+      background: #111;
+      color: #fff;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .text {
+      flex: 1;
+    }
+
+    .done .text {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .del {
+      background: none;
+      color: #e00;
+      font-size: 1.1rem;
+      padding: 0 .3rem;
+    }
+  </style>
+</head>
+
+<body>
+  <h1> My Todo List App</h1>
+  <div class="add-row">
+    <input id="input" placeholder="What needs to be done?" />
+    <button class="add-btn" onclick="addTodo()">Add</button>
+  </div>
+  <ul id="list"></ul>
+
+  <script>
+    async function load() {
+      const todos = await fetch('/api/todos').then(r => r.json());
+      document.getElementById('list').innerHTML = todos.map(t => `
+        <li class="${t.done ? 'done' : ''}">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggle(${t.id})"/>
+          <span class="text">${t.text}</span>
+          <button class="del" onclick="remove(${t.id})">✕</button>
+        </li>
+      `).join('');
+    }
+
+    async function addTodo() {
+      const input = document.getElementById('input');
+      if (!input.value.trim()) return;
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: input.value.trim() })
+      });
+      input.value = '';
+      load();
+    }
+
+    async function toggle(id) {
+      await fetch(`/api/todos/${id}`, { method: 'PATCH' });
+      load();
+    }
+
+    async function remove(id) {
+      await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+      load();
+    }
+
+    document.getElementById('input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addTodo();
+    });
+
+    load();
+  </script>
+</body>
+
+</html>
